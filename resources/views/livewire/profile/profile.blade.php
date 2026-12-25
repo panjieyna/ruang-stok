@@ -11,10 +11,10 @@
             <img src="{{ $user->profilePhotoUrl() }}" alt="Foto profil {{ $user->name }}" width="128" height="128" class="w-32 h-32 rounded-2xl object-cover mb-5">
             <label for="profile-photo" class="block text-sm font-semibold mb-2">Pilih foto baru</label>
             <input id="profile-photo" type="file" wire:model="photo" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="photo-help" class="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-50 file:px-3 file:py-2 file:text-teal-800">
-            <p id="photo-help" class="text-sm text-slate-600 mt-3">PNG, JPG, WEBP, atau GIF, maksimal 5 MB. Foto dipotong di tengah menjadi 400 ? 400 piksel.</p>
+            <p id="photo-help" class="text-sm text-slate-600 mt-3">PNG, JPG, WEBP, atau GIF, maksimal 5 MB. Foto dipotong di tengah menjadi 400 × 400 piksel.</p>
             @error('photo') <p role="alert" class="text-sm text-red-700 mt-2">{{ $message }}</p> @enderror
             @error('croppedPhoto') <p role="alert" class="text-sm text-red-700 mt-2">{{ $message }}</p> @enderror
-            <p wire:loading wire:target="photo,saveCroppedPhoto" role="status" class="mt-3 text-sm text-teal-800">Memproses foto?</p>
+            <p wire:loading wire:target="photo,saveCroppedPhoto" role="status" class="mt-3 text-sm text-teal-800">Memproses foto...</p>
             @if ($user->profile_photo_path)
                 <button type="button" wire:click="confirmDeletePhoto" class="mt-5 text-sm font-semibold text-red-700 underline underline-offset-4">Hapus foto profil</button>
             @endif
