@@ -7,6 +7,7 @@ use App\Features\Ai\Services\OpenAiStockGeneratorService;
 use App\Features\Stock\Contracts\StockRepositoryInterface;
 use App\Features\Stock\Repositories\StockRepository;
 use App\Providers\AppServiceProvider;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -35,6 +36,27 @@ class AppServiceProviderTest extends TestCase
 
         // Reset
         config(['app.force_https' => false]);
+    }
+
+    public function test_client_ip_is_only_read_from_the_proxy_when_proxies_are_trusted(): void
+    {
+        $clientIp = function (): ?string {
+            $request = Request::create('/', 'GET', server: ['REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => '203.0.113.9']);
+
+            return (new TrustProxies)->handle($request, fn (Request $request): ?string => $request->ip());
+        };
+
+        try {
+            $this->assertSame('10.0.0.1', $clientIp());
+
+            config(['app.trusted_proxies' => '*']);
+            (new AppServiceProvider($this->app))->boot();
+
+            $this->assertSame('203.0.113.9', $clientIp());
+        } finally {
+            TrustProxies::flushState();
+            Request::setTrustedProxies([], Request::HEADER_X_FORWARDED_FOR);
+        }
     }
 
     public function test_rate_limiters(): void

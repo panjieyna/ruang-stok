@@ -11,6 +11,7 @@ use App\Features\Stock\Repositories\StockRepository;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureStockOwnership;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -36,6 +37,10 @@ class AppServiceProvider extends ServiceProvider
     {
         if (config('app.force_https', false) || $this->app->environment('production')) {
             URL::forceScheme('https');
+        }
+
+        if ($trustedProxies = config('app.trusted_proxies')) {
+            TrustProxies::at($trustedProxies);
         }
 
         Gate::policy(Stock::class, StockPolicy::class);

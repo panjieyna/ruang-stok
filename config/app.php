@@ -56,6 +56,8 @@ return [
 
     'force_https' => (bool) env('FORCE_HTTPS', false),
 
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

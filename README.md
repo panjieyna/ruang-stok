@@ -32,6 +32,7 @@ Pendaftaran melalui halaman daftar selalu menghasilkan akun member.
 | Tampilan | Blade, Tailwind CSS 4, Alpine.js, Vite 8 |
 | Database | MySQL atau MariaDB |
 | Excel | PhpSpreadsheet |
+| Penyimpanan gambar | Disk lokal atau Cloudflare R2 |
 | Editor Markdown | Toast UI Editor |
 | AI | OpenAI API (opsional) |
 | Pengujian | PHPUnit, Playwright, Axe, Lighthouse |
@@ -171,6 +172,53 @@ Dua perintah terakhir memerlukan server yang sedang berjalan, akun contoh, dan C
 
 ## Deployment
 
+### Vercel
+
+Repository ini memuat `Dockerfile`, `Caddyfile`, dan `vercel.json`, sehingga Vercel dapat menjalankan aplikasi sebagai container. Penyimpanan container bersifat sementara, jadi data disimpan di layanan lain:
+
+- **Database:** layanan yang kompatibel dengan MySQL dan mendukung TLS, misalnya TiDB Cloud.
+- **Gambar dan berkas unggahan:** Cloudflare R2.
+
+1. Buat database, lalu buat bucket R2 dan token API R2 dengan izin **Object Read & Write** untuk bucket tersebut. Biarkan bucket tetap privat.
+2. Di bucket R2, tambahkan aturan CORS agar browser dapat mengunggah berkas:
+
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://domain-anda.vercel.app"],
+       "AllowedMethods": ["PUT"],
+       "AllowedHeaders": ["content-type", "x-amz-acl"]
+     }
+   ]
+   ```
+
+   Tambahkan juga aturan lifecycle yang menghapus objek berawalan `livewire-tmp/` setelah 1 hari.
+
+3. Impor repository ke Vercel, lalu isi environment variable berikut:
+
+   | Nama | Isi |
+   | --- | --- |
+   | `APP_KEY` | Hasil `php artisan key:generate --show` |
+   | `APP_URL` | Alamat aplikasi, diawali `https://` |
+   | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Koneksi database |
+   | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Token API R2 |
+   | `R2_BUCKET` | Nama bucket |
+   | `R2_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com` |
+   | `OPENAI_KEY` | Opsional, untuk bantuan AI |
+
+   Pengaturan production lainnya sudah ada di `Dockerfile`.
+
+4. Siapkan tabel dan akun admin dari komputer Anda. Simpan koneksi database production di `.env.production` (tidak ikut ke repository), termasuk `MYSQL_ATTR_SSL_CA` yang berisi lokasi file sertifikat CA, lalu jalankan:
+
+   ```bash
+   php artisan migrate --force --env=production
+   php artisan admin:create --env=production
+   ```
+
+Jalankan kembali `migrate` setiap kali ada migrasi baru. Migrasi tidak berjalan otomatis saat deploy.
+
+### Server sendiri
+
 1. Arahkan document root web server ke folder `public/`.
 2. Atur environment production:
 
@@ -198,7 +246,8 @@ Dua perintah terakhir memerlukan server yang sedang berjalan, akun contoh, dan C
 
 Hal yang perlu diperhatikan:
 
-- Gambar barang dan foto profil disimpan di `storage/app/public`. Gunakan penyimpanan yang tidak terhapus saat deploy ulang.
+- Gambar barang dan foto profil disimpan di `storage/app/public`. Gunakan penyimpanan yang tidak terhapus saat deploy ulang, atau simpan di R2 dengan `PUBLIC_DISK_DRIVER=r2`.
+- Jika aplikasi berada di belakang reverse proxy, isi `TRUSTED_PROXIES` dengan alamat IP proxy tersebut.
 - Aplikasi memerlukan HTTPS di production.
-- Jangan menjalankan seeder di production tanpa segera mengganti password akun contoh.
+- Jangan menjalankan seeder di production. Buat akun admin dengan `php artisan admin:create`.
 - Simpan nilai rahasia hanya di environment server, bukan di repository.
