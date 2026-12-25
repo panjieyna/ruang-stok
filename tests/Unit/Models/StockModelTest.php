@@ -60,11 +60,11 @@ class StockModelTest extends TestCase
     public function test_cover_image_url_is_signed_and_stable_for_the_day_on_object_storage(): void
     {
         config(['filesystems.disks.public' => [
-            ...config('filesystems.disks.r2'),
+            ...config('filesystems.disks.cloud'),
             'key' => 'test-key',
             'secret' => 'test-secret',
             'bucket' => 'test-bucket',
-            'endpoint' => 'https://r2.example.test',
+            'endpoint' => 'https://storage.example.test',
         ]]);
         Storage::forgetDisk('public');
         $stock = Stock::factory()->create(['cover_image_path' => 'stock-covers/sample.png']);
@@ -76,7 +76,7 @@ class StockModelTest extends TestCase
         $this->travelTo(today()->addDay());
         $nextDayUrl = $stock->coverImageUrl();
 
-        $this->assertStringStartsWith('https://r2.example.test/test-bucket/stock-covers/sample.png?', $morningUrl);
+        $this->assertStringStartsWith('https://test-bucket.storage.example.test/stock-covers/sample.png?', $morningUrl);
         $this->assertStringContainsString('X-Amz-Signature=', $morningUrl);
         $this->assertStringContainsString('X-Amz-Expires=172800', $morningUrl);
         $this->assertSame($morningUrl, $eveningUrl);

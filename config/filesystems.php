@@ -1,13 +1,13 @@
 <?php
 
-$r2 = [
+$cloud = [
     'driver' => 's3',
-    'key' => env('R2_ACCESS_KEY_ID'),
-    'secret' => env('R2_SECRET_ACCESS_KEY'),
-    'region' => 'auto',
-    'bucket' => env('R2_BUCKET'),
-    'endpoint' => env('R2_ENDPOINT'),
-    'use_path_style_endpoint' => true,
+    'key' => env('STORAGE_ACCESS_KEY_ID'),
+    'secret' => env('STORAGE_SECRET_ACCESS_KEY'),
+    'region' => env('STORAGE_REGION', 'auto'),
+    'bucket' => env('STORAGE_BUCKET'),
+    'endpoint' => env('STORAGE_ENDPOINT'),
+    'use_path_style_endpoint' => (bool) env('STORAGE_USE_PATH_STYLE_ENDPOINT', false),
     'request_checksum_calculation' => 'when_required',
     'response_checksum_validation' => 'when_required',
     'throw' => true,
@@ -52,7 +52,7 @@ return [
             'report' => false,
         ],
 
-        'public' => env('PUBLIC_DISK_DRIVER', 'local') === 'r2' ? $r2 : [
+        'public' => env('PUBLIC_DISK_DRIVER', 'local') === 'cloud' ? $cloud : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
@@ -61,7 +61,7 @@ return [
             'report' => false,
         ],
 
-        'r2' => $r2,
+        'cloud' => $cloud,
 
         's3' => [
             'driver' => 's3',

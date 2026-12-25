@@ -48,7 +48,7 @@ COPY Caddyfile /etc/frankenphp/Caddyfile
 RUN setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
     && chown -R www-data:www-data /config/caddy /data/caddy
 
-# Secrets such as APP_KEY, DB_* and R2_* come from the Vercel project settings.
+# Secrets such as APP_KEY, DB_* and STORAGE_* come from the Vercel project settings.
 ENV PORT=80 \
     APP_NAME="Ruang Stok" \
     APP_ENV=production \
@@ -61,8 +61,8 @@ ENV PORT=80 \
     LOG_CHANNEL=stderr \
     DB_CONNECTION=mysql \
     MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt \
-    PUBLIC_DISK_DRIVER=r2 \
-    LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK=r2
+    PUBLIC_DISK_DRIVER=cloud \
+    LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK=cloud
 
 USER www-data
 

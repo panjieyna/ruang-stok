@@ -32,7 +32,7 @@ Pendaftaran melalui halaman daftar selalu menghasilkan akun member.
 | Tampilan | Blade, Tailwind CSS 4, Alpine.js, Vite 8 |
 | Database | MySQL atau MariaDB |
 | Excel | PhpSpreadsheet |
-| Penyimpanan gambar | Disk lokal atau Cloudflare R2 |
+| Penyimpanan gambar | Disk lokal atau layanan yang kompatibel dengan S3 |
 | Editor Markdown | Toast UI Editor |
 | AI | OpenAI API (opsional) |
 | Pengujian | PHPUnit, Playwright, Axe, Lighthouse |
@@ -177,10 +177,10 @@ Dua perintah terakhir memerlukan server yang sedang berjalan, akun contoh, dan C
 Repository ini memuat `Dockerfile`, `Caddyfile`, dan `vercel.json`, sehingga Vercel dapat menjalankan aplikasi sebagai container. Penyimpanan container bersifat sementara, jadi data disimpan di layanan lain:
 
 - **Database:** layanan yang kompatibel dengan MySQL dan mendukung TLS, misalnya TiDB Cloud.
-- **Gambar dan berkas unggahan:** Cloudflare R2.
+- **Gambar dan berkas unggahan:** layanan yang kompatibel dengan S3, misalnya Tigris atau Cloudflare R2.
 
-1. Buat database, lalu buat bucket R2 dan token API R2 dengan izin **Object Read & Write** untuk bucket tersebut. Biarkan bucket tetap privat.
-2. Di bucket R2, tambahkan aturan CORS agar browser dapat mengunggah berkas:
+1. Buat database, lalu buat bucket privat dan kunci akses yang hanya dapat membaca dan menulis di bucket tersebut.
+2. Di bucket tersebut, tambahkan aturan CORS agar browser dapat mengunggah berkas:
 
    ```json
    [
@@ -192,7 +192,7 @@ Repository ini memuat `Dockerfile`, `Caddyfile`, dan `vercel.json`, sehingga Ver
    ]
    ```
 
-   Tambahkan juga aturan lifecycle yang menghapus objek berawalan `livewire-tmp/` setelah 1 hari.
+   Jika tersedia, tambahkan aturan lifecycle yang menghapus objek berawalan `livewire-tmp/` setelah 1 hari. Jangan terapkan aturan itu pada seluruh bucket, karena gambar pengguna akan ikut terhapus.
 
 3. Impor repository ke Vercel, lalu isi environment variable berikut:
 
@@ -201,9 +201,10 @@ Repository ini memuat `Dockerfile`, `Caddyfile`, dan `vercel.json`, sehingga Ver
    | `APP_KEY` | Hasil `php artisan key:generate --show` |
    | `APP_URL` | Alamat aplikasi, diawali `https://` |
    | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Koneksi database |
-   | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Token API R2 |
-   | `R2_BUCKET` | Nama bucket |
-   | `R2_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com` |
+   | `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` | Kunci akses bucket |
+   | `STORAGE_BUCKET` | Nama bucket |
+   | `STORAGE_ENDPOINT` | Endpoint S3 tanpa nama bucket, misalnya `https://t3.storage.dev` untuk Tigris |
+   | `STORAGE_REGION` | Opsional, bawaannya `auto` |
    | `OPENAI_KEY` | Opsional, untuk bantuan AI |
 
    Pengaturan production lainnya sudah ada di `Dockerfile`.
@@ -246,7 +247,7 @@ Jalankan kembali `migrate` setiap kali ada migrasi baru. Migrasi tidak berjalan 
 
 Hal yang perlu diperhatikan:
 
-- Gambar barang dan foto profil disimpan di `storage/app/public`. Gunakan penyimpanan yang tidak terhapus saat deploy ulang, atau simpan di R2 dengan `PUBLIC_DISK_DRIVER=r2`.
+- Gambar barang dan foto profil disimpan di `storage/app/public`. Gunakan penyimpanan yang tidak terhapus saat deploy ulang, atau pakai layanan yang kompatibel dengan S3 melalui `PUBLIC_DISK_DRIVER=cloud`.
 - Jika aplikasi berada di belakang reverse proxy, isi `TRUSTED_PROXIES` dengan alamat IP proxy tersebut.
 - Aplikasi memerlukan HTTPS di production.
 - Jangan menjalankan seeder di production. Buat akun admin dengan `php artisan admin:create`.
