@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -38,6 +39,15 @@ class IndonesianMessagesTest extends TestCase
                 );
             }
         }
+    }
+
+    public function test_the_header_shows_the_date_in_western_indonesia_time(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-25 18:30:00', 'UTC'));
+
+        $this->actingAs(User::factory()->member()->create())
+            ->get(route('stocks.index'))
+            ->assertSee('26 Desember 2026');
     }
 
     public function test_registration_errors_are_shown_in_indonesian(): void
