@@ -18,7 +18,77 @@ class RegisterTest extends TestCase
         $this->get('/register')
             ->assertStatus(200)
             ->assertSee('Buat Akun Member')
-            ->assertSee('Username');
+            ->assertSee('Username')
+            ->assertDontSee('Konfirmasi password');
+    }
+
+    public function test_first_step_blocks_progress_until_identity_is_valid(): void
+    {
+        User::factory()->create(['username' => 'existing_user']);
+
+        Livewire::test(Register::class)
+            ->set('name', '')
+            ->set('username', 'existing_user')
+            ->set('email', 'not-an-email')
+            ->call('nextStep')
+            ->assertHasErrors(['name', 'username', 'email'])
+            ->assertHasNoErrors('password')
+            ->assertSet('step', 1);
+    }
+
+    public function test_member_can_move_between_steps_without_losing_identity(): void
+    {
+        Livewire::test(Register::class)
+            ->set('name', 'New Member')
+            ->set('username', 'new_member')
+            ->set('email', 'newmember@test.com')
+            ->call('nextStep')
+            ->assertHasNoErrors()
+            ->assertSet('step', 2)
+            ->assertSee('Konfirmasi password')
+            ->call('previousStep')
+            ->assertSet('step', 1)
+            ->assertSet('name', 'New Member')
+            ->assertSet('username', 'new_member')
+            ->assertSet('email', 'newmember@test.com');
+
+        $this->assertGuest();
+        $this->assertDatabaseEmpty('users');
+    }
+
+    public function test_password_error_keeps_member_on_second_step(): void
+    {
+        Livewire::test(Register::class)
+            ->set('name', 'New Member')
+            ->set('username', 'new_member')
+            ->set('email', 'newmember@test.com')
+            ->call('nextStep')
+            ->set('password', 'password123')
+            ->set('password_confirmation', 'mismatch')
+            ->call('register')
+            ->assertHasErrors('password')
+            ->assertSet('step', 2);
+    }
+
+    public function test_username_taken_during_registration_returns_member_to_first_step(): void
+    {
+        $component = Livewire::test(Register::class)
+            ->set('name', 'New Member')
+            ->set('username', 'new_member')
+            ->set('email', 'newmember@test.com')
+            ->call('nextStep')
+            ->assertSet('step', 2);
+
+        User::factory()->create(['username' => 'new_member']);
+
+        $component
+            ->set('password', 'password123')
+            ->set('password_confirmation', 'password123')
+            ->call('register')
+            ->assertHasErrors('username')
+            ->assertSet('step', 1);
+
+        $this->assertGuest();
     }
 
     public function test_register_validation(): void
@@ -56,6 +126,7 @@ class RegisterTest extends TestCase
             ->set('name', 'New Member')
             ->set('username', 'new_member')
             ->set('email', 'newmember@test.com')
+            ->call('nextStep')
             ->set('password', 'password123')
             ->set('password_confirmation', 'password123')
             ->call('register')

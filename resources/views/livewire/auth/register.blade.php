@@ -19,13 +19,22 @@
             </a>
 
             <div class="login-heading">
-                <p class="login-eyebrow">MULAI RUANG KERJA ANDA</p>
                 <h1 id="register-heading">Buat Akun Member</h1>
                 <p>Sudah memiliki akun? <a href="{{ route('login') }}">Masuk di sini</a></p>
             </div>
 
-            <form wire:submit.prevent="register" class="login-form register-form">
-                <div class="register-fields">
+            <ol class="register-steps" aria-label="Tahap pendaftaran">
+                @foreach ([1 => 'Data diri', 2 => 'Password'] as $number => $label)
+                    <li @class(['register-step', 'is-current' => $step === $number, 'is-done' => $step > $number]) @if ($step === $number) aria-current="step" @endif>
+                        <span class="register-step-number" aria-hidden="true">{{ $step > $number ? '✓' : $number }}</span>
+                        <span><span class="sr-only">Tahap {{ $number }}: </span>{{ $label }}@if ($step > $number)<span class="sr-only"> (selesai)</span>@endif</span>
+                    </li>
+                @endforeach
+            </ol>
+
+            <div x-data @register-step-changed.window="$nextTick(() => ($root.querySelector('[aria-invalid=true]') ?? $root.querySelector('input:not([hidden])')).focus())">
+            @if ($step === 1)
+                <form wire:key="register-step-1" wire:submit="nextStep" class="login-form" aria-label="Tahap 1 dari 2: Data diri">
                     <div>
                         <label for="name" class="login-label">Nama lengkap</label>
                         <input wire:model="name" type="text" id="name" autocomplete="name" maxlength="255" class="login-input" placeholder="Nama Anda" @error('name') aria-invalid="true" aria-describedby="register-name-error" @enderror required>
@@ -38,17 +47,33 @@
                         @error('username') <span id="register-username-error" role="alert" class="login-error">{{ $message }}</span> @enderror
                     </div>
 
-                    <div class="register-email-field">
+                    <div>
                         <label for="email" class="login-label">Email</label>
                         <input wire:model="email" type="email" id="email" autocomplete="email" maxlength="255" autocapitalize="none" spellcheck="false" class="login-input" placeholder="nama@email.com" @error('email') aria-invalid="true" aria-describedby="register-email-error" @enderror required>
                         @error('email') <span id="register-email-error" role="alert" class="login-error">{{ $message }}</span> @enderror
                     </div>
 
+                    <button id="register-next" type="submit" wire:loading.attr="disabled" class="login-submit">
+                        <svg aria-hidden="true" wire:loading wire:target="nextStep" class="animate-spin" width="18" height="18" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v8H4Z"/>
+                        </svg>
+                        <span wire:loading.remove wire:target="nextStep">Lanjut</span>
+                        <span wire:loading wire:target="nextStep">Memeriksa...</span>
+                        <svg wire:loading.remove wire:target="nextStep" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </form>
+            @else
+                <form wire:key="register-step-2" wire:submit="register" class="login-form" aria-label="Tahap 2 dari 2: Password">
+                    <input type="text" value="{{ $username }}" autocomplete="username" readonly hidden>
+
                     @foreach ([
                         'password' => ['label' => 'Password', 'placeholder' => 'Minimal 8 karakter', 'toggle' => 'register-password-toggle', 'accessible' => 'password'],
                         'password_confirmation' => ['label' => 'Konfirmasi password', 'placeholder' => 'Ulangi password', 'toggle' => 'register-confirmation-toggle', 'accessible' => 'konfirmasi password'],
                     ] as $fieldName => $field)
-                        <div x-data="{ showPassword: false }" class="register-password-field">
+                        <div x-data="{ showPassword: false }">
                             <label for="{{ $fieldName }}" class="login-label">{{ $field['label'] }}</label>
                             <div class="login-input-wrap">
                                 <input wire:model="{{ $fieldName }}" type="password" :type="showPassword ? 'text' : 'password'" id="{{ $fieldName }}" autocomplete="new-password" minlength="8" class="login-input login-password-input" placeholder="{{ $field['placeholder'] }}" @error($fieldName) aria-invalid="true" aria-describedby="register-{{ $fieldName }}-error" @enderror required>
@@ -65,22 +90,26 @@
                             @error($fieldName) <span id="register-{{ $fieldName }}-error" role="alert" class="login-error">{{ $message }}</span> @enderror
                         </div>
                     @endforeach
-                </div>
 
-                <p class="register-password-help">Gunakan minimal 8 karakter untuk password Anda.</p>
+                    <p class="register-password-help">Gunakan minimal 8 karakter untuk password Anda.</p>
 
-                <button id="register-submit" type="submit" wire:loading.attr="disabled" class="login-submit">
-                    <svg aria-hidden="true" wire:loading wire:target="register" class="animate-spin" width="18" height="18" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v8H4Z"/>
-                    </svg>
-                    <span wire:loading.remove wire:target="register">Daftar Akun</span>
-                    <span wire:loading wire:target="register">Mendaftarkan...</span>
-                    <svg wire:loading.remove wire:target="register" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </button>
-            </form>
+                    <div class="register-actions">
+                        <button id="register-back" type="button" wire:click="previousStep" wire:loading.attr="disabled" class="register-back">Kembali</button>
+                        <button id="register-submit" type="submit" wire:loading.attr="disabled" class="login-submit">
+                            <svg aria-hidden="true" wire:loading wire:target="register" class="animate-spin" width="18" height="18" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v8H4Z"/>
+                            </svg>
+                            <span wire:loading.remove wire:target="register">Daftar Akun</span>
+                            <span wire:loading wire:target="register">Mendaftarkan...</span>
+                            <svg wire:loading.remove wire:target="register" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            @endif
+            </div>
         </div>
         <p class="login-footer">&copy; {{ now()->year }} Ruang Stok <span aria-hidden="true">&middot;</span> Manajemen inventaris</p>
     </section>

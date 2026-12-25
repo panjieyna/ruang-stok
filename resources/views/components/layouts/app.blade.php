@@ -38,7 +38,7 @@
                 <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="p-2 text-emerald-100 hover:text-white" aria-label="Keluar dari akun" title="Keluar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5H4v14h5m5-14 7 7-7 7m-6-7h13"/></svg></button></form>
             </div>
         </aside>
-        <div class="lg:pl-64 min-h-screen">
+        <div class="lg:pl-72 min-h-screen">
             <header class="topbar">
                 <div class="flex items-center gap-3"><button type="button" @click="sidebarOpen = !sidebarOpen" :aria-expanded="sidebarOpen" aria-controls="sidebar" aria-label="Buka navigasi" class="btn-icon lg:hidden">☰</button><span class="text-sm text-slate-500">Workspace <span class="mx-3 text-stone-300">/</span> <span class="text-slate-800 font-medium">{{ request()->routeIs('admin.*') ? 'Administrasi' : (request()->routeIs('profile') ? 'Profil' : 'Inventaris') }}</span></div>
                 <span class="hidden sm:inline-flex items-center gap-2 text-xs font-medium text-slate-600"><span class="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true"></span> {{ now()->locale('id')->translatedFormat('d F Y') }}</span>

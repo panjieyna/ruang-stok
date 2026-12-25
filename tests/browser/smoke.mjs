@@ -54,6 +54,17 @@ try {
     await loginPassword.fill('');
     await audit('login');
     await page.goto(base + '/register');
+    assert.equal(await page.locator('#password').count(), 0);
+    await audit('register-identity');
+    const identity = { '#name': 'QA Member', '#username': 'qa_' + Date.now(), '#email': `qa_${Date.now()}@example.test` };
+    for (const [selector, value] of Object.entries(identity)) await page.locator(selector).fill(value);
+    await page.locator('#register-next').click();
+    await page.waitForFunction(() => document.activeElement?.id === 'password');
+    await page.locator('#register-back').click();
+    await page.waitForFunction(() => document.activeElement?.id === 'name');
+    for (const [selector, value] of Object.entries(identity)) assert.equal(await page.locator(selector).inputValue(), value);
+    await page.locator('#email').press('Enter');
+    await page.locator('#password').waitFor();
     const registerPassword = page.locator('#password');
     const registerConfirmation = page.locator('#password_confirmation');
     await registerPassword.fill(previewPassword);
@@ -87,7 +98,7 @@ try {
     }
     await registerPassword.fill('');
     await registerConfirmation.fill('');
-    await audit('register');
+    await audit('register-password');
     await login('member', 'member');
     await page.locator('#stock-search').fill('QA barang ');
     await page.waitForTimeout(500);
