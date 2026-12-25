@@ -194,7 +194,7 @@ Repository ini memuat `Dockerfile`, `Caddyfile`, dan `vercel.json`, sehingga Ver
 
    Jika tersedia, tambahkan aturan lifecycle yang menghapus objek berawalan `livewire-tmp/` setelah 1 hari. Jangan terapkan aturan itu pada seluruh bucket, karena gambar pengguna akan ikut terhapus.
 
-3. Impor repository ke Vercel, lalu isi environment variable berikut:
+3. Impor repository ke Vercel dengan **Application Preset** `Container`, lalu isi environment variable berikut:
 
    | Nama | Isi |
    | --- | --- |
