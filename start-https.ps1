@@ -13,7 +13,7 @@ $ownershipPath = Join-Path $httpsDirectory 'owner.json'
 $pidPath = Join-Path $httpsDirectory 'httpd.pid'
 $apacheDirectory = 'C:\xampp\apache'
 $apacheExecutable = Join-Path $apacheDirectory 'bin/httpd.exe'
-$hostname = 'ifs24044-pabwe2026-sk-p7-laravel-livewire'
+$hostname = 'ruang-stok.test'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
 function Test-LocalHttpsPort {

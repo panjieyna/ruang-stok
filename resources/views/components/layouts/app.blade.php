@@ -47,7 +47,7 @@
                 @if(session('success'))<div role="status" class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{{ session('success') }}</div>@endif
                 {{ $slot }}
             </main>
-            <footer class="px-6 pb-6 text-center text-xs text-slate-500">Ruang Stok <span aria-hidden="true">·</span> PABWE 2026</footer>
+            <footer class="px-6 pb-6 text-center text-xs text-slate-500">&copy; {{ now()->year }} Ruang Stok <span aria-hidden="true">&middot;</span> Manajemen inventaris</footer>
         </div>
     @else
         <main id="main-content" @class(['login-page-main' => request()->routeIs('login', 'register'), 'min-h-screen flex flex-col items-center justify-center p-5 sm:p-10' => !request()->routeIs('login', 'register')])>

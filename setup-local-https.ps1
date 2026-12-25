@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
-$localHostname = 'ifs24044-pabwe2026-sk-p7-laravel-livewire'
+$localHostname = 'ruang-stok.test'
 $localUrl = 'https://' + $localHostname
 $tlsDirectory = Join-Path $PSScriptRoot '.qa/https'
 $hostsPath = Join-Path $env:SystemRoot 'System32/drivers/etc/hosts'

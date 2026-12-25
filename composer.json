@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "ifs24044/stock-management",
+    "name": "panjieyna/ruang-stok",
     "type": "project",
-    "description": "Ruang Stok ? Laravel 13 and Livewire 4 inventory management",
+    "description": "Ruang Stok: inventory management with Laravel 13 and Livewire 4",
     "keywords": [
         "laravel",
         "framework"
