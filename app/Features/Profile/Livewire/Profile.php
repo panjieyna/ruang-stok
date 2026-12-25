@@ -116,7 +116,7 @@ class Profile extends Component
         if (empty($this->croppedPhoto)) {
             if ($this->photo) {
                 $this->validate(['photo' => ['required', 'image', 'max:5120', 'dimensions:max_width=6000,max_height=6000']]);
-                $imageData = file_get_contents($this->photo->getRealPath());
+                $imageData = $this->photo->get();
             } else {
                 $this->addError('photo', 'Pilih foto profil terlebih dahulu.');
 

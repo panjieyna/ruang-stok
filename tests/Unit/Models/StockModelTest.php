@@ -57,6 +57,32 @@ class StockModelTest extends TestCase
         $this->assertNull($stockWithCover->coverImageUrl());
     }
 
+    public function test_cover_image_url_is_signed_and_stable_for_the_day_on_object_storage(): void
+    {
+        config(['filesystems.disks.public' => [
+            ...config('filesystems.disks.r2'),
+            'key' => 'test-key',
+            'secret' => 'test-secret',
+            'bucket' => 'test-bucket',
+            'endpoint' => 'https://r2.example.test',
+        ]]);
+        Storage::forgetDisk('public');
+        $stock = Stock::factory()->create(['cover_image_path' => 'stock-covers/sample.png']);
+
+        $this->travelTo(today()->setTime(8, 0));
+        $morningUrl = $stock->coverImageUrl();
+        $this->travelTo(today()->setTime(23, 59));
+        $eveningUrl = $stock->coverImageUrl();
+        $this->travelTo(today()->addDay());
+        $nextDayUrl = $stock->coverImageUrl();
+
+        $this->assertStringStartsWith('https://r2.example.test/test-bucket/stock-covers/sample.png?', $morningUrl);
+        $this->assertStringContainsString('X-Amz-Signature=', $morningUrl);
+        $this->assertStringContainsString('X-Amz-Expires=172800', $morningUrl);
+        $this->assertSame($morningUrl, $eveningUrl);
+        $this->assertNotSame($morningUrl, $nextDayUrl);
+    }
+
     public function test_status_cannot_be_forged_and_recalculates_when_minimum_changes(): void
     {
         $stock = Stock::factory()->create(['quantity' => 10, 'min_stock' => 5, 'status' => 'out_of_stock']);

@@ -193,7 +193,7 @@ class StockList extends Component
     public function importExcel(StockExcelService $service): void
     {
         $this->validate(['importFile' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:10240']]);
-        $result = $service->import($this->importFile->getRealPath(), Auth::id());
+        $result = $service->importUpload($this->importFile, Auth::id());
         $this->closeImportModal();
         session()->flash('success', "Berhasil mengimpor {$result['imported']} barang.");
     }

@@ -3,19 +3,19 @@
 namespace App\Features\Stock\Models;
 
 use App\Features\Stock\Enums\StockStatus;
+use App\Models\Concerns\ResolvesUploadUrls;
 use App\Models\User;
 use Database\Factories\StockFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['user_id', 'name', 'sku', 'description', 'quantity', 'unit', 'price', 'min_stock', 'status', 'cover_image_path'])]
 class Stock extends Model
 {
     /** @use HasFactory<StockFactory> */
-    use HasFactory;
+    use HasFactory, ResolvesUploadUrls;
 
     protected $attributes = ['quantity' => 0, 'unit' => 'pcs', 'min_stock' => 5, 'status' => 'out_of_stock'];
 
@@ -31,11 +31,7 @@ class Stock extends Model
      */
     public function coverImageUrl(): ?string
     {
-        if ($this->cover_image_path && Storage::disk('public')->exists($this->cover_image_path)) {
-            return Storage::disk('public')->url($this->cover_image_path);
-        }
-
-        return null;
+        return $this->uploadUrl($this->cover_image_path);
     }
 
     /**

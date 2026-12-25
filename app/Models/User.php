@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Features\Stock\Models\Stock;
+use App\Models\Concerns\ResolvesUploadUrls;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -10,14 +11,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['name', 'username', 'email', 'password', 'role', 'profile_photo_path'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, ResolvesUploadUrls;
 
     /**
      * Get the attributes that should be cast.
@@ -53,8 +53,8 @@ class User extends Authenticatable
      */
     public function profilePhotoUrl(): string
     {
-        if ($this->profile_photo_path && Storage::disk('public')->exists($this->profile_photo_path)) {
-            return Storage::disk('public')->url($this->profile_photo_path);
+        if ($photoUrl = $this->uploadUrl($this->profile_photo_path)) {
+            return $photoUrl;
         }
 
         $initials = htmlspecialchars(mb_strtoupper(mb_substr($this->name, 0, 2)), ENT_XML1, 'UTF-8');

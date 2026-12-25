@@ -4,6 +4,7 @@ namespace App\Features\Stock\Services;
 
 use App\Features\Stock\Models\Stock;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -64,6 +65,24 @@ class StockExcelService
             (new Xlsx($spreadsheet))->save('php://output');
             $spreadsheet->disconnectWorksheets();
         }, $filename, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Cache-Control' => 'private, no-store']);
+    }
+
+    /**
+     * Import an uploaded file through a local copy, since the upload may live on object storage.
+     *
+     * @return array{imported: int}
+     */
+    public function importUpload(UploadedFile $file, int $userId): array
+    {
+        $localPath = tempnam(sys_get_temp_dir(), 'stok');
+
+        try {
+            file_put_contents($localPath, $file->get());
+
+            return $this->import($localPath, $userId);
+        } finally {
+            unlink($localPath);
+        }
     }
 
     /** @return array{imported: int} */
